@@ -11,11 +11,10 @@ export async function getPopularMovies(page = 1, signal) {
   const response = await fetch(url, { signal });
 
   if (!response.ok) {
-    throw new Error(`Unable to load movies.: ${response.status}`);
+    throw new Error(`Unable to load movies: ${response.status}`);
   }
 
-  const data = await response.json();
-  return data.results;
+  return await response.json();
 }
 
 export async function searchMovies(query, page = 1, signal) {
@@ -26,16 +25,14 @@ export async function searchMovies(query, page = 1, signal) {
   url.searchParams.set("query", query);
   url.searchParams.set("page", page);
 
-  const response = await fetch(url,{signal});
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(`Unable to search movies: ${response.status}`);
   }
 
-  const data = await response.json();
-  return data.results;
+  return await response.json();
 }
-
 
 export async function getMovieDetails(movieId) {
   const url = new URL(`${BASE_URL}/movie/${movieId}`);

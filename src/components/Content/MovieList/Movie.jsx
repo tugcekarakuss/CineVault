@@ -8,7 +8,7 @@ export default function Movie({ movie, onSelectedMovie, selectedMovie, selectedM
   return (
     <div
       onClick={() => onSelectedMovie(movie.id)}
-      className={`group  h-full overflow-hidden rounded-xl bg-gray-900 shadow-lg  cursor-pointer flex flex-col ${selectedMovie === movie.id
+      className={`group h-full overflow-hidden rounded-xl  shadow-lg  cursor-pointer flex flex-col ${selectedMovie === movie.id
         ? "border-2 border-violet-500"
         : "border-2 border-transparent"
         }`}
@@ -46,11 +46,11 @@ export default function Movie({ movie, onSelectedMovie, selectedMovie, selectedM
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-base font-semibold text-white">
+        <h3 className="line-clamp-2 text-sm font-semibold text-white">
           {movie.title}
         </h3>
 
-        <p className="text-sm text-gray-400">
+        <p className="text-[11px] text-gray-400">
           {releaseYear || "Year unknown"}
         </p>
       </div>

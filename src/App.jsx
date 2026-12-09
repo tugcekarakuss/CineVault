@@ -20,6 +20,7 @@ import MyMovieList from "./components/Content/MyMovieList/MyMovieList";
 
 import Loading from "./components/Loading";
 import ErrorMessage from "./components/ErrorMessage"
+import PaginationControls from "./components/Content/PaginationControls";
 import Footer from "./components/Footer";
 
 export default function App() {
@@ -33,6 +34,18 @@ export default function App() {
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
   const [featuredMovie, setFeaturedMovie] = useState(null);
+
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPage, setTotalPage] = useState(0)
+  const [totalResults, setTotalResults] = useState(0)
+
+  function nextPage() {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPage));
+  }
+
+  function prevPage() {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  }
 
   function handleSelectedMovie(id) {
     setSelectedMovie(id)
@@ -52,49 +65,51 @@ export default function App() {
       selectedMovies.filter((m) => m.id !== id))
   }
 
+
   useEffect(() => {
-    const controller = new AbortController()
-    const signal = controller.signal
+    const controller = new AbortController();
+    const signal = controller.signal;
+
     async function getMovies() {
       try {
         setLoading(true);
         setError("");
-        let results;
+
+        let data;
 
         if (query.trim().length < 4) {
-          results = await getPopularMovies(1, signal);
+          data = await getPopularMovies(currentPage, signal);
+        } else {
+          data = await searchMovies(query.trim(), currentPage, signal);
         }
-        else {
-          results = await searchMovies(query.trim(), 1, signal);
-        }
+
         if (signal.aborted) return;
 
-        setMovies(results);
-        setFeaturedMovie((current) => current ?? results[0] ?? null);
+        setMovies(data.results);
+        setTotalPage(data.total_pages);
+        setTotalResults(data.total_results);
 
-        if (results.length === 0) {
+        setFeaturedMovie((current) => current ?? data.results[0] ?? null);
+
+        if (data.results.length === 0) {
           setError("No movies found.");
         }
-      }
-      catch (err) {
-        if (err.name === "AbortError") {
-          console.log("aborted")
-        }
-        else {
+      } catch (err) {
+        if (err.name !== "AbortError") {
           setError(err.message || "Failed to load movies.");
         }
-      }
-      finally {
+      } finally {
         if (!signal.aborted) {
           setLoading(false);
         }
       }
     }
+
     getMovies();
-    return () => {
-      controller.abort()
-    }
-  }, [query]);
+
+    return () => controller.abort();
+  }, [query, currentPage]);
+
 
   const movieDetailsRef = useRef(null);
   useEffect(() => {
@@ -142,11 +157,24 @@ export default function App() {
     <div className="min-h-screen bg-gray-950 text-white">
       <Navbar>
         <Logo />
-        <Search query={query} setQuery={setQuery} />
-        <NavSearchResult movies={movies} />
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3 sm:gap-4">
+          <Search
+            query={query}
+            setQuery={(value) => {
+              setQuery(value);
+              setCurrentPage(1);
+            }}
+          />
+          <NavSearchResult
+            totalResults={totalResults}
+            query={query}
+            loading={loading}
+            error={error}
+          />
+        </div>
       </Navbar>
 
-      <main className="max-w-7xl mx-auto px-4 pb-10 pt-24 sm:px-6 lg:px-10">        
+      <main className="max-w-7xl mx-auto px-4 pb-10 pt-24 sm:px-6 lg:px-10">
         <Hero />
         <FeaturedMovie movie={featuredMovie} />
 
@@ -160,6 +188,12 @@ export default function App() {
               {!loading && !error && <MovieList onDeleteFromList={handleDeleteFromList} selectedMovies={selectedMovies} onSelectedMovie={handleSelectedMovie} selectedMovie={selectedMovie} movies={movies} />}
               {error && <ErrorMessage message={error} />}
 
+              <PaginationControls
+                nextPage={nextPage}
+                prevPage={prevPage}
+                currentPage={currentPage}
+                totalPage={totalPage}
+              />
             </ListSection>
 
             <ListSection
@@ -178,11 +212,10 @@ export default function App() {
                 <MyMovieList selectedMovies={selectedMovies} onDeleteFromList={handleDeleteFromList} />
               </div>
             </ListSection>
-
           </MovieContent>
         </div>
       </main>
-      <Footer></Footer>
+      <Footer />
     </div>
   )
 }

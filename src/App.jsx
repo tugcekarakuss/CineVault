@@ -9,7 +9,6 @@ import Search from "./components/Navbar/Search";
 import NavSearchResult from "./components/Navbar/NavSearchResult";
 
 /* main components */
-import Hero from "./components/Content/Hero";
 import FeaturedMovie from "./components/Content/FeaturedMovie";
 import MovieContent from "./components/Content/MovieContent";
 import MovieList from "./components/Content/MovieList/MovieList";
@@ -187,7 +186,6 @@ export default function App() {
       </Navbar>
 
       <main className="max-w-7xl mx-auto px-4 pb-10 pt-24 sm:px-6 lg:px-10">
-        <Hero />
         <FeaturedMovie movie={featuredMovie} />
 
         <div className="mt-10 scroll-mt-28" id="all-movies">
@@ -231,3 +229,5 @@ export default function App() {
     </div>
   )
 }
+
+

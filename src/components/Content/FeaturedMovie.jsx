@@ -39,58 +39,61 @@ export default function FeaturedMovie({ movie }) {
         .filter(Boolean);
 
     return (
-        <section className="relative isolate mx-auto min-h-95 w-full overflow-hidden rounded-xl border border-white/10 bg-gray-900 md:min-h-88.75">
-            {/* Background image */}
+        <section aria-label={`Featured movie: ${movie.title}`} className="relative isolate mb-12 w-full overflow-hidden rounded-2xl border border-white/10 bg-gray-900 shadow-2xl shadow-black/20 sm:rounded-3xl">
             {backdrop && (
                 <img
                     src={backdrop}
-                    alt="hero movie image"
-                    className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+                    alt={`${movie.title} backdrop`}
+                    className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]"
                 />
             )}
 
-            {/* Cinematic overlays */}
-            <div className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950 via-gray-950/80 to-gray-950/10" />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-gray-950/70 via-transparent to-gray-950/10" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950/95 via-gray-950/75 to-gray-950/15" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-gray-950 via-gray-950/15 to-gray-950/25" />
 
-            {/* Movie information */}
-            <div className="flex min-h-95 max-w-xl flex-col justify-center px-6 py-10 sm:px-9 md:min-h-88.75 md:px-11 md:py-12">
-                <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-                    <span aria-hidden="true">✦</span>
-                    The Spotlight
-                </p>
-
-                <h2 className="mb-4 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl md:text-5xl">
-                    {movie.title}
-                </h2>
-
-                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
-                    {movie.vote_average != null && (
-                        <span className="font-semibold text-primary">
-                            ★ {movie.vote_average.toFixed(1)}
-                        </span>
-                    )}
-
-                    {year && <span>{year}</span>}
-
-                    {genres?.length > 0 && (
-                        <span>{genres.join(" · ")}</span>
-                    )}
+            <div className="flex min-h-[32rem] flex-col justify-between px-5 py-6 sm:min-h-[34rem] sm:px-10 sm:py-9 lg:min-h-[37rem] lg:px-14">
+                <div className="flex items-center justify-between gap-4">
+                    <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-gray-950/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-200 backdrop-blur-md sm:text-xs">
+                        <span aria-hidden="true" className="text-secondary">✦</span>
+                        CineVault selection
+                    </p>
+                    <span className="hidden text-xs font-medium uppercase tracking-[0.18em] text-white/50 sm:block">
+                        Discover something unforgettable
+                    </span>
                 </div>
 
-                <p className="mb-7 line-clamp-3 max-w-md text-sm leading-7 text-slate-300 sm:text-base">
-                    {movie.overview?.replaceAll("—","") || "Discover more about this movie."}
-                </p>
+                <div className="max-w-2xl pb-2 sm:pb-4">
+                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-secondary sm:text-sm">
+                        The Spotlight
+                    </p>
+                    <h1 className="mb-4 text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
+                        {movie.title}
+                    </h1>
 
-                <div>
+                    <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-200 sm:gap-3 sm:text-sm">
+                        {movie.vote_average != null && (
+                            <span className="rounded-md bg-secondary/15 px-2.5 py-1 font-semibold text-secondary">
+                                ★ {movie.vote_average.toFixed(1)}
+                            </span>
+                        )}
+                        {year && <span>{year}</span>}
+                        {genres?.length > 0 && <span>{genres.join(" · ")}</span>}
+                    </div>
+
+                    <p className="mb-6 line-clamp-3 max-w-xl text-sm leading-6 text-slate-300 sm:mb-7 sm:text-base sm:leading-7">
+                        {movie.overview?.replaceAll("—", "") || "Discover more about this movie."}
+                    </p>
+
                     <a
                         href="#all-movies"
-                        className="inline-flex items-center gap-3 rounded-lg  px-5 py-3 font-medium text-gray-950 transition-colors bg-secondary hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+                        className="inline-flex min-h-11 items-center gap-3 rounded-xl bg-secondary px-5 py-3 font-semibold text-gray-950 transition hover:bg-secondary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
                     >
-                        Explore Movies
+                        Explore movies <span aria-hidden="true">→</span>
                     </a>
                 </div>
             </div>
         </section>
     );
 }
+
+

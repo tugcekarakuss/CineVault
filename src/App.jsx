@@ -39,11 +39,20 @@ export default function App() {
   const [totalPage, setTotalPage] = useState(0)
   const [totalResults, setTotalResults] = useState(0)
 
+  function scrollToMovies() {
+    document.getElementById("all-movies")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
   function nextPage() {
+    scrollToMovies();
     setCurrentPage((prev) => Math.min(prev + 1, totalPage));
   }
 
   function prevPage() {
+    scrollToMovies();
     setCurrentPage((prev) => Math.max(prev - 1, 1));
   }
 
@@ -161,6 +170,9 @@ export default function App() {
           <Search
             query={query}
             setQuery={(value) => {
+              if (value.trim().length >= 4) {
+                scrollToMovies();
+              }
               setQuery(value);
               setCurrentPage(1);
             }}
@@ -178,7 +190,7 @@ export default function App() {
         <Hero />
         <FeaturedMovie movie={featuredMovie} />
 
-        <div className="mt-10" id="all-movies">
+        <div className="mt-10 scroll-mt-28" id="all-movies">
           <MovieContent>
             <ListSection
               title="All Movies"

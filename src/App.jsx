@@ -1,6 +1,5 @@
 import "/src/App.css";
-import { useState, useEffect, useRef } from "react";
-import { getPopularMovies, searchMovies, getMovieDetails } from "./services/tmdb"
+import { useState } from "react";
 
 /* navbar components */
 import Navbar from "./components/Navbar/Navbar";
@@ -16,44 +15,40 @@ import ListSection from "./components/Content/ListSection";
 import MovieDetails from "./components/Content/MovieList/MovieDetails";
 import MyListSummary from "./components/Content/MyMovieList/MyListSummary";
 import MyMovieList from "./components/Content/MyMovieList/MyMovieList";
-
-import Loading from "./components/Loading";
-import ErrorMessage from "./components/ErrorMessage"
 import PaginationControls from "./components/Content/PaginationControls";
 import Footer from "./components/Footer";
 
+import Loading from "./components/Loading";
+import ErrorMessage from "./components/ErrorMessage"
+import useMovies from "./hooks/UseMovies";
+import useMovieDetails from "./hooks/UseMovieDetails";
+
 export default function App() {
-  const [movies, setMovies] = useState([]);
   const [selectedMovies, setSelectedMovies] = useState([]);
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
   const [query, setQuery] = useState("")
-  const [selectedMovie, setSelectedMovie] = useState(null)
-  const [movieDetails, setMovieDetails] = useState(null);
-  const [detailsLoading, setDetailsLoading] = useState(false);
-  const [detailsError, setDetailsError] = useState("");
-  const [featuredMovie, setFeaturedMovie] = useState(null);
 
-  const [currentPage, setCurrentPage] = useState(1)
-  const [totalPage, setTotalPage] = useState(0)
-  const [totalResults, setTotalResults] = useState(0)
+  const {
+    movies,
+    loading,
+    error,
+    totalResults,
+    currentPage,
+    totalPage,
+    featuredMovie,
+    nextPage,
+    prevPage,
+    resetPage,
+    scrollToMovies
+  } = useMovies(query)
 
-  function scrollToMovies() {
-    document.getElementById("all-movies")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }
-
-  function nextPage() {
-    scrollToMovies();
-    setCurrentPage((prev) => Math.min(prev + 1, totalPage));
-  }
-
-  function prevPage() {
-    scrollToMovies();
-    setCurrentPage((prev) => Math.max(prev - 1, 1));
-  }
+  const {
+    setSelectedMovie,
+    selectedMovie,
+    movieDetailsRef,
+    movieDetails,
+    detailsLoading,
+    detailsError,
+  } = useMovieDetails()
 
   function handleSelectedMovie(id) {
     setSelectedMovie(id)
@@ -74,93 +69,6 @@ export default function App() {
   }
 
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const signal = controller.signal;
-
-    async function getMovies() {
-      try {
-        setLoading(true);
-        setError("");
-
-        let data;
-
-        if (query.trim().length < 4) {
-          data = await getPopularMovies(currentPage, signal);
-        } else {
-          data = await searchMovies(query.trim(), currentPage, signal);
-        }
-
-        if (signal.aborted) return;
-
-        setMovies(data.results);
-        setTotalPage(data.total_pages);
-        setTotalResults(data.total_results);
-
-        setFeaturedMovie((current) => current ?? data.results[0] ?? null);
-
-        if (data.results.length === 0) {
-          setError("No movies found.");
-        }
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message || "Failed to load movies.");
-        }
-      } finally {
-        if (!signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    getMovies();
-
-    return () => controller.abort();
-  }, [query, currentPage]);
-
-
-  const movieDetailsRef = useRef(null);
-  useEffect(() => {
-    if (selectedMovie === null) { return; }
-    movieDetailsRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-
-    let ignore = false;
-
-    async function fetchMovieDetails() {
-      try {
-        setDetailsLoading(true);
-        setDetailsError("");
-
-        const data = await getMovieDetails(selectedMovie);
-
-        if (!ignore) {
-          setMovieDetails(data);
-        }
-      } catch (err) {
-        if (!ignore) {
-          setMovieDetails(null);
-          setDetailsError(
-            err.message || "Failed to load movie details."
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setDetailsLoading(false);
-        }
-      }
-    }
-
-    fetchMovieDetails();
-
-    return () => {
-      ignore = true;
-    };
-  }, [selectedMovie]);
-
-
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <Navbar>
@@ -173,7 +81,7 @@ export default function App() {
                 scrollToMovies();
               }
               setQuery(value);
-              setCurrentPage(1);
+              resetPage();
             }}
           />
           <NavSearchResult

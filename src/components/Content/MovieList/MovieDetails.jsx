@@ -3,7 +3,7 @@ import { FaFilm, FaStar, FaClock, FaPlus, FaCheck } from "react-icons/fa";
 export default function MovieDetails({ movie, loading, error, OnAddToList, selectedMovies }) {
 
   const isAdded = selectedMovies.some(
-    (item) => item.id === movie.id
+    (item) => item.id === movie?.id
   )
 
   if (loading) {
@@ -105,7 +105,7 @@ export default function MovieDetails({ movie, loading, error, OnAddToList, selec
           }
         }}
         disabled={isAdded}
-        className={`mt-5 flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-xs font-medium transition-colors duration-300 ${isAdded
+        className={`mt-5 hover:cursor-pointer flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-xs font-medium transition-colors duration-300 ${isAdded
           ? "bg-primary text-white cursor-default"
           : "bg-secondary text-gray-950 hover:bg-primary"
           }`}

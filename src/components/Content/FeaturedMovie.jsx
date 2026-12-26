@@ -51,7 +51,7 @@ export default function FeaturedMovie({ movie }) {
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950/95 via-gray-950/75 to-gray-950/15" />
             <div className="absolute inset-0 -z-10 bg-linear-to-t from-gray-950 via-gray-950/15 to-gray-950/25" />
 
-            <div className="flex min-h-[32rem] flex-col justify-between px-5 py-6 sm:min-h-[34rem] sm:px-10 sm:py-9 lg:min-h-[37rem] lg:px-14">
+            <div className="flex min-h-128 flex-col justify-between px-5 py-6 sm:min-h-136 sm:px-10 sm:py-9 lg:min-h-148 lg:px-14">
                 <div className="flex items-center justify-between gap-4">
                     <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-gray-950/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-200 backdrop-blur-md sm:text-xs">
                         <span aria-hidden="true" className="text-secondary">✦</span>

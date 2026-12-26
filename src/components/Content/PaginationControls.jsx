@@ -1,4 +1,3 @@
-
 import { FaAngleRight, FaAngleLeft } from "react-icons/fa6";
 
 export default function PaginationControls({

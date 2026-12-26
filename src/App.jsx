@@ -22,9 +22,10 @@ import Loading from "./components/Loading";
 import ErrorMessage from "./components/ErrorMessage"
 import useMovies from "./hooks/UseMovies";
 import useMovieDetails from "./hooks/UseMovieDetails";
+import UseLocalStorage from "./hooks/UseLocalStorage";
 
 export default function App() {
-  const [selectedMovies, setSelectedMovies] = useState([]);
+  const [selectedMovies, setSelectedMovies] = UseLocalStorage([],"selectedMovies");
   const [query, setQuery] = useState("")
 
   const {
